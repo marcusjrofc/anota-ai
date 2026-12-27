@@ -16,6 +16,6 @@ await banco.execute(`
     nome VARCHAR(255) NOT NULL,
     descricao VARCHAR(255) NOT NULL,
     valor DECIMAL(18,2) NOT NULL,
-    criado_em DATETIME NOT NULL DEFAULT (datetime('now'))
+    gasto_em DATETIME NOT NULL DEFAULT (datetime('now'))
     );
     `);
