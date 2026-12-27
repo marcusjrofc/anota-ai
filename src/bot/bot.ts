@@ -30,7 +30,22 @@ bot.command("ultimos", async (ctx) => {
     const linhas = ultimos.rows.map((g) => `#${g.id} ${g.descricao} - R$ ${Number(g.valor).toFixed(2).replace(".", ",")} - ${formatarData(String(g.gasto_em))}`);
     const texto = linhas.join("\n");
     return ctx.reply(`Seus últimos gastos:\n${texto}`);
-})
+});
+bot.command("apagar", async (ctx) => {
+    const id = Number(ctx.match.trim());
+
+    if(!Number.isInteger(id) || id <= 0){
+        return ctx.reply("Me diga qual gasto excluir. Ex:/apagar 2");
+    }
+    const apagar = await banco.execute({
+        sql: "DELETE FROM gastos where id = ? AND usuario_id = ?",
+        args: [id, ctx.from?.id ?? 0],
+    });
+    if (apagar.rowsAffected === 0) {
+    return ctx.reply("Não foi possivel apagar");
+}
+return ctx.reply(`Gasto #${id} excluido com sucesso!`);
+});
 bot.on("message:text", async (ctx) => {
     const gasto = interpretar(ctx.message.text);
     if (!gasto) {
