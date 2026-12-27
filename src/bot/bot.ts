@@ -1,6 +1,10 @@
 import { Bot } from "grammy";
 import { interpretar } from "../services/interpretar.js";
 import { banco } from "../database/banco.js";
+function formatarData(texto: string) {
+    const data = new Date(texto.replace(" ", "T") + "Z");
+    return data.toLocaleDateString("pt-BR", {timeZone: "America/Sao_Paulo"});
+}
 const token = process.env.TELEGRAM_BOT_TOKEN;
 if (!token) {
     throw new Error("Token inválido.");
@@ -14,9 +18,21 @@ bot.command("total", async (ctx) => {
     });
     const total = Number(soma.rows[0]?.total ?? 0);
     return ctx.reply(`Seu total: R$ ${total.toFixed(2).replace(".", ",")}`);
+});
+bot.command("ultimos", async (ctx) => {
+    const ultimos = await banco.execute({
+        sql: "SELECT id, descricao, valor, gasto_em FROM gastos WHERE usuario_id = ? ORDER BY id DESC LIMIT 5",
+        args: [ctx.from?.id ?? 0],
+    });
+    if(ultimos.rows.length === 0){
+        return ctx.reply("Você ainda não anotou nenhum gasto.");
+    }
+    const linhas = ultimos.rows.map((g) => `#${g.id} ${g.descricao} - R$ ${Number(g.valor).toFixed(2).replace(".", ",")} - ${formatarData(String(g.gasto_em))}`);
+    const texto = linhas.join("\n");
+    return ctx.reply(`Seus últimos gastos:\n${texto}`);
 })
 bot.on("message:text", async (ctx) => {
-    const gasto = interpretar(ctx.message.text);;
+    const gasto = interpretar(ctx.message.text);
     if (!gasto) {
         return ctx.reply("Não entendi. Tente: mercado 45,90");
     }
