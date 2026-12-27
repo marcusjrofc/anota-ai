@@ -1,0 +1,27 @@
+{
+  "name": "anota-ai",
+  "version": "1.0.0",
+  "description": "Bot no Telegram para registrar gastos e entradas por texto ou áudio",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marcusjrofc/anota-ai.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/marcusjrofc/anota-ai/issues"
+  },
+  "homepage": "https://github.com/marcusjrofc/anota-ai#readme",
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}
