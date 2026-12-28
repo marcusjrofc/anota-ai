@@ -15,14 +15,21 @@ function limpar(texto: string): string {
     return texto.toLocaleLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "")
 }
 
+export function normalizarCategoria(texto: string): string | undefined {
+    const tag = limpar(texto.trim().replace(/^#+/, ''));
+    if (!tag) {
+        return undefined;
+    }
+    const oficial = Object.keys(categorias).find((nome) => limpar(nome) === tag);
+    return oficial ?? tag;
+}
+
 export function definirCategoria(descricao: string, tagInformada?: string): string {
     // Prioriza a #tag enviada pelo usuário, removendo todos os "#" do início
     if (tagInformada) {
-        const tag = limpar(tagInformada.replace(/^#+/, ''));
+        const tag = normalizarCategoria(tagInformada);
         if (tag) {
-            // Se bater com uma categoria oficial, retorna o nome com acentuação correta
-            const oficial = Object.keys(categorias).find((nome) => limpar(nome) === tag);
-            return oficial ?? tag;
+            return tag;
         }
     }
 
