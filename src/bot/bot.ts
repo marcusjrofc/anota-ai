@@ -8,6 +8,7 @@ import { apagarCommand } from "./commands/apagar.js";
 import { ultimosCommand } from "./commands/ultimos.js";
 import { totalCommand } from "./commands/total.js";
 import { resumoCommand } from "./commands/resumo.js";
+import { editarCommand } from "./commands/editar.js";
 import { registrarGastosHandler } from "./handlers/registrarGastos.js";
 
 // Lê o token do ambiente antes de inicializar o bot
@@ -24,6 +25,7 @@ bot.use(apagarCommand);
 bot.use(ultimosCommand);
 bot.use(totalCommand);
 bot.use(resumoCommand);
+bot.use(editarCommand);
 // Registra o handler genérico de texto por último
 bot.use(registrarGastosHandler);
 
