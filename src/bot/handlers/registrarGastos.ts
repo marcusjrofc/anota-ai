@@ -1,6 +1,7 @@
 // ==================================================
 // HANDLER DE MENSAGENS DE TEXTO
-// Interpreta mensagens no formato "descrição valor" e salva no Turso
+// Bloqueia comandos desconhecidos com "/", interpreta gastos
+// (descrição, valor e #categoria opcional) e salva no Turso
 // ==================================================
 import { Composer } from "grammy";
 import { interpretar } from "../../services/interpretar.js";
@@ -10,9 +11,17 @@ import { formatarValor } from "../../services/formatar.js";
 const registrarGastosHandler = new Composer();
 
 registrarGastosHandler.on("message:text", async (ctx) => {
-    // Extrai descrição e valor da mensagem (ex: "mercado 45,90")
-    const gasto = interpretar(ctx.message.text);
+    // Remove espaços nas pontas antes de checar comandos ou interpretar o texto
+    const texto = ctx.message.text.trim();
 
+    // Evita que comandos desconhecidos ou digitados errado virem gastos no banco
+    if(texto.startsWith("/")){
+        return ctx.reply("Comando não reconhecido.")
+    }
+
+    // Extrai descrição, valor e categoria (ex: "mercado #alimentação 45,90")
+    const gasto = interpretar(texto);
+    
     if (!gasto) {
         return ctx.reply("Não entendi. Tente: mercado 45,90");
     }
@@ -29,6 +38,7 @@ registrarGastosHandler.on("message:text", async (ctx) => {
         ],
     });
 
+    // Confirma o registro exibindo descrição, valor formatado e categoria
     return ctx.reply(
         `Anotei: ${gasto.descricao}, R$ ${formatarValor(gasto.valor)} (${gasto.categoria})`
     );
