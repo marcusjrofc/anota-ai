@@ -19,17 +19,18 @@ registrarGastosHandler.on("message:text", async (ctx) => {
 
     // Persiste o gasto vinculado ao usuário do Telegram
     await banco.execute({
-        sql: "INSERT INTO gastos (usuario_id, nome, descricao, valor) VALUES (?, ?, ?, ?)",
+        sql: "INSERT INTO gastos (usuario_id, nome, descricao, valor, categoria) VALUES (?, ?, ?, ?, ?)",
         args: [
             ctx.from.id,
             ctx.from.first_name ?? "Usuário",
             gasto.descricao,
             gasto.valor,
+            gasto.categoria
         ],
     });
 
     return ctx.reply(
-        `Anotei: ${gasto.descricao}, R$ ${formatarValor(gasto.valor)}`
+        `Anotei: ${gasto.descricao}, R$ ${formatarValor(gasto.valor)} (${gasto.categoria})`
     );
 });
 
