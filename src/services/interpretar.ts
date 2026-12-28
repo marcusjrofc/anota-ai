@@ -1,3 +1,4 @@
+import { definirCategoria } from "./categorizar.js";
 // ==================================================
 // SERVIÇO DE INTERPRETAÇÃO DE GASTOS
 // Entrada: "uber centro 24,90"
@@ -8,6 +9,7 @@
 export type Gasto = {
     descricao: string;
     valor: number;
+    categoria:string;
 };
 
 export function interpretar(mensagem: string): Gasto | null {
@@ -19,14 +21,19 @@ export function interpretar(mensagem: string): Gasto | null {
 
     const palavras = textoLimpo.split(/\s+/);
 
+    const tag = palavras.find((p) => p.startsWith("#"));
+    const semTag = palavras.filter((p) => !p.startsWith("#"));
+
     // A última parte deve representar o valor (ex: "24,90" ou "24.90")
-    const ultimo = palavras.pop() ?? "";
+    const ultimo = semTag.pop() ?? "";
 
     // O restante forma a descrição do gasto
-    const descricao = palavras.join(" ").trim();
+    const descricao = semTag.join(" ").trim();
     if (!descricao) {
         return null;
     }
+
+    const categoria = definirCategoria(descricao,tag);
 
     // Normaliza vírgula decimal para ponto e valida se é um número positivo finito
     const valor = Number(ultimo.replace(",", "."));
@@ -34,5 +41,5 @@ export function interpretar(mensagem: string): Gasto | null {
         return null;
     }
 
-    return { descricao, valor };
+    return { descricao, valor , categoria};
 }
