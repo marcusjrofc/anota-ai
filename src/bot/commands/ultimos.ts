@@ -25,7 +25,7 @@ ultimosCommand.command("ultimos", async (ctx) => {
     }
 
     // Final fixo: mais novos primeiro, no máximo 5
-    sql += " ORDER BY id DESC LIMIT 5";
+    sql += " ORDER BY gasto_em DESC, id DESC LIMIT 5";
 
     const ultimos = await banco.execute({ sql, args });
 

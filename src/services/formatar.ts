@@ -22,7 +22,9 @@ export function formatarData(texto: string): string {
         return texto;
     }
 
-    return data.toLocaleDateString("pt-BR", {
+    return data.toLocaleString("pt-BR", {
+        dateStyle: "short",
+        timeStyle: "short",
         timeZone: "America/Sao_Paulo",
     });
 }
