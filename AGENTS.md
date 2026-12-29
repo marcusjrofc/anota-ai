@@ -25,3 +25,8 @@ Bot de gastos no Telegram.
 - `src/bot/commands/` comandos, `src/bot/handlers/` texto, `src/services/` regras, `src/database/banco.ts` banco.
 - No `bot.ts`, os comandos vêm antes do handler de texto.
 - `gasto_em` é salvo em UTC; o usuário está em America/Sao_Paulo (UTC-3).
+## Revisão do código
+- A cada revisão, posso ajustar os comentários do código.
+- Para alterar código, primeiro explique detalhadamente a mudança e espere o usuário entender e autorizar.
+- Depois da autorização, realize a mudança explicada.
+- Se não houver autorização para alterar o código, apresente um checklist de segurança para ajudar a evitar que código problemático seja enviado ao Git.
