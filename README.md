@@ -4,8 +4,8 @@ Bot desenvolvido em **TypeScript / Node.js** com **grammY** e **Turso** para reg
 
 ## Funcionalidades
 
-- **Registro rápido por texto:** envia descrição e valor em linguagem natural (ex.: `uber centro 24,90`) e o bot salva no banco automaticamente. Ignora mensagens iniciadas com `/` para não conflitar com comandos.
-- **Categorização automática e por `#tag`:** classifica gastos por palavras-chave (como `alimentação`, `transporte`, `saúde`, `pets` e `outros`), ignorando acentos e pontuação. Também aceita `#tag` opcional em qualquer posição da mensagem (ex.: `#alimentação`), ignorando `#` soltos ou seguidos de número (como `#2`) e limpando `#` extras no início (ex.: `##saúde`).
+- **Registro rápido por texto:** envia descrição e valor em linguagem natural (ex.: `uber centro 24,90`, `mercado R$24,90` ou `mercado 1.234,56`) e o bot salva no banco automaticamente. Aceita vírgula ou ponto decimal, separador de milhar com ponto e `R$` junto ou separado do valor. Ignora mensagens iniciadas com `/` para não conflitar com comandos.
+- **Categorização automática e por `#tag`:** classifica gastos por palavras-chave em `alimentação`, `transporte` e `saúde`, ignorando acentos e pontuação; usa `outros` quando nenhuma palavra-chave corresponde. Também aceita `#tag` opcional em qualquer posição da mensagem, incluindo categorias personalizadas como `#pets`, e ignora `#` soltos ou seguidos de número (como `#2`) e `#` extras no início (ex.: `##saúde`).
 - **Menu de comandos no Telegram:** configurado automaticamente ao iniciar o servidor via `setMyCommands` com os principais comandos do dia a dia.
 - **`/start`:** envia a saudação inicial com instruções rápidas de uso e a lista de comandos.
 - **`/ajuda` (ou `/help`):** exibe novamente o guia rápido de uso e os comandos disponíveis.
@@ -74,6 +74,9 @@ src/
    # Execução padrão
    npm start
 
+   # Testes automatizados
+   npm test
+
    # Verificação de tipos TypeScript
    npm run typecheck
    ```
@@ -102,4 +105,5 @@ src/
 - [x] Resumo mensal por categoria (`/resumo`) e menu de comandos no Telegram
 - [ ] Interface web (front-end) para visualização e gerenciamento dos gastos
 - [ ] Filtros personalizados por categoria
-- [ ] Testes automatizados para os serviços (`interpretar`, `categorizar` e `formatar`)
+- [x] Testes automatizados para o serviço `interpretar`
+- [ ] Testes automatizados para os serviços `categorizar` e `formatar`
