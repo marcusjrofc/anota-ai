@@ -1,11 +1,4 @@
 import { definirCategoria } from "./categorizar.js";
-// ==================================================
-// SERVIÇO DE INTERPRETAÇÃO DE GASTOS
-// Entrada: "uber centro 24,90" (com #categoria opcional)
-// Saída:   { descricao: "uber centro", valor: 24.9, categoria, temTag } ou null
-// ==================================================
-
-// Formato estruturado de um gasto após a leitura da mensagem
 export type Gasto = {
     descricao: string;
     valor: number;
@@ -13,49 +6,69 @@ export type Gasto = {
     temTag: boolean;
 };
 
+// Centraliza os formatos aceitos para valores, tags e moeda.
+const milharComPonto = /^[1-9]\d{0,2}(\.\d{3})+(,\d{1,2})?$/;
+const valorSimples = /^\d+([.,]\d{1,2})?$/;
+const ehTag = /^#+\p{L}/u;
+const valorComecaComMoeda = /^r\$/i;
+const tokenEhSimboloDeMoeda = /^r\$$/i;
+const prefixoMoedaComEspacos = /^R\$\s*/i;
+const separadorDeEspacos = /\s+/;
+// Só removemos pontos depois de reconhecer o formato de milhar.
+const pontosDeMilhar = /\./g;
+
+function converterValor(texto: string): number | null {
+    let textoLimpo = texto.replace(prefixoMoedaComEspacos, "");
+
+    if (milharComPonto.test(textoLimpo)) {
+        textoLimpo = textoLimpo.replace(pontosDeMilhar, "").replace(",", ".");
+    } else if (valorSimples.test(textoLimpo)) {
+        textoLimpo = textoLimpo.replace(",", ".");
+    } else {
+        return null;
+    }
+
+    const valor = Number(textoLimpo);
+    if (!Number.isFinite(valor) || valor <= 0) {
+        return null;
+    }
+
+    return valor;
+}
+
 export function interpretar(mensagem: string): Gasto | null {
-    // Remove espaços nas pontas e descarta mensagens vazias
     const textoLimpo = mensagem.trim();
     if (!textoLimpo) {
         return null;
     }
 
-    // Divide a mensagem em tokens ignorando múltiplos espaços seguidos
-    const palavras = textoLimpo.split(/\s+/);
+    const palavras = textoLimpo.split(separadorDeEspacos);
 
-    // Aceita hashtag começando com um ou mais "#" seguidos de letra (incluindo acentos)
-    const ehTag = /^#+\p{L}/u;
-
-    // Localiza a primeira tag válida e remove apenas ela pelo índice,
-    // preservando "#2", "#" solto e eventuais tags extras na descrição
+    // Mantém #2 e tags extras na descrição; remove só a primeira tag válida.
     const indiceTag = palavras.findIndex((p) => ehTag.test(p));
     const tag = indiceTag !== -1 ? palavras[indiceTag] : undefined;
     const semTag = palavras.filter((_, i) => i !== indiceTag);
-    let temTag = false;
+    // O /editar usa isso para preservar uma categoria escolhida por tag.
+    const temTag = tag !== undefined;
 
-    // Indica se a categoria veio de uma #tag, para o /editar preservar a categoria salva quando ela foi automática ou "outros"
-    if(tag !== undefined){
-        temTag = true;
-    }else{
-        temTag = false;
+    // Aceita R$ junto ou separado do valor para não incluí-lo na descrição.
+    const textoBrutoDoValor = semTag.pop() ?? "";
+    if (!valorComecaComMoeda.test(textoBrutoDoValor) && tokenEhSimboloDeMoeda.test(semTag.at(-1) ?? "")) {
+        semTag.pop();
     }
 
-    // A última parte deve representar o valor (ex: "24,90" ou "24.90")
-    const ultimo = semTag.pop() ?? "";
-
-    // O restante forma a descrição do gasto
-    const descricao = semTag.join(" ").trim();
+    const descricao = semTag.join(" ");
     if (!descricao) {
         return null;
     }
 
-    // Normaliza vírgula decimal para ponto e valida se é um número positivo finito
-    const valor = Number(ultimo.replace(",", "."));
-    if (!Number.isFinite(valor) || valor <= 0) {
+    // Rejeita valores inválidos antes de categorizar a descrição.
+    const valor = converterValor(textoBrutoDoValor);
+    if (valor === null) {
         return null;
     }
 
-    // Categoriza só depois de validar descrição e valor para evitar trabalho à toa
+    // Só categoriza após validar para evitar trabalho desnecessário.
     const categoria = definirCategoria(descricao, tag);
 
     return { descricao, valor, categoria, temTag };
