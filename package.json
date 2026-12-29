@@ -1,6 +1,6 @@
 {
   "name": "anota-ai",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Bot no Telegram para registrar e consultar gastos pessoais por texto",
   "directories": {
     "test": "tests"
