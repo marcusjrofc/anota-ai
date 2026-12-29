@@ -2,7 +2,7 @@ import { definirCategoria } from "./categorizar.js";
 // ==================================================
 // SERVIÇO DE INTERPRETAÇÃO DE GASTOS
 // Entrada: "uber centro 24,90" (com #categoria opcional)
-// Saída:   { descricao: "uber centro", valor: 24.9, categoria } ou null
+// Saída:   { descricao: "uber centro", valor: 24.9, categoria, temTag } ou null
 // ==================================================
 
 // Formato estruturado de um gasto após a leitura da mensagem
@@ -10,6 +10,7 @@ export type Gasto = {
     descricao: string;
     valor: number;
     categoria: string;
+    temTag: boolean;
 };
 
 export function interpretar(mensagem: string): Gasto | null {
@@ -30,6 +31,14 @@ export function interpretar(mensagem: string): Gasto | null {
     const indiceTag = palavras.findIndex((p) => ehTag.test(p));
     const tag = indiceTag !== -1 ? palavras[indiceTag] : undefined;
     const semTag = palavras.filter((_, i) => i !== indiceTag);
+    let temTag = false;
+
+    // Indica se a categoria veio de uma #tag, para o /editar preservar a categoria salva quando ela foi automática ou "outros"
+    if(tag !== undefined){
+        temTag = true;
+    }else{
+        temTag = false;
+    }
 
     // A última parte deve representar o valor (ex: "24,90" ou "24.90")
     const ultimo = semTag.pop() ?? "";
@@ -49,5 +58,5 @@ export function interpretar(mensagem: string): Gasto | null {
     // Categoriza só depois de validar descrição e valor para evitar trabalho à toa
     const categoria = definirCategoria(descricao, tag);
 
-    return { descricao, valor, categoria };
+    return { descricao, valor, categoria, temTag };
 }
