@@ -1,21 +1,29 @@
 {
   "name": "anota-ai",
   "version": "1.0.0",
-  "description": "Bot no Telegram para registrar gastos e entradas por texto ou áudio",
-  "main": "index.js",
+  "description": "Bot no Telegram para registrar e consultar gastos pessoais por texto",
   "directories": {
     "test": "tests"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "tsx watch --env-file=.env src/server.ts"
+    "dev": "tsx watch --env-file=.env src/server.ts",
+    "start": "tsx --env-file=.env src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/marcusjrofc/anota-ai.git"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "telegram",
+    "bot",
+    "grammy",
+    "turso",
+    "typescript",
+    "gastos"
+  ],
+  "author": "Marcus Junior",
   "license": "ISC",
   "type": "module",
   "bugs": {

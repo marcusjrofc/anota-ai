@@ -5,11 +5,14 @@ Bot desenvolvido em **TypeScript / Node.js** com **grammY** e **Turso** para reg
 ## Funcionalidades
 
 - **Registro rápido por texto:** envia descrição e valor em linguagem natural (ex.: `uber centro 24,90`) e o bot salva no banco automaticamente. Ignora mensagens iniciadas com `/` para não conflitar com comandos.
-- **Categorização automática e por `#tag`:** classifica gastos por palavras-chave em `alimentação`, `transporte`, `saúde` ou `outros` (ignorando acentos e pontuação). Também aceita `#tag` opcional em qualquer posição da mensagem (ex.: `#alimentação`), ignorando `#` soltos ou seguidos de número (como `#2`) e limpando `#` extras no início (ex.: `##uber`).
-- **`/start`:** mensagem inicial de boas-vindas ao usuário.
-- **`/ultimos`:** lista os 5 gastos mais recentes do usuário com `#id`, descrição, valor (`R$`) e data no fuso de Brasília.
+- **Categorização automática e por `#tag`:** classifica gastos por palavras-chave (como `alimentação`, `transporte`, `saúde`, `pets` e `outros`), ignorando acentos e pontuação. Também aceita `#tag` opcional em qualquer posição da mensagem (ex.: `#alimentação`), ignorando `#` soltos ou seguidos de número (como `#2`) e limpando `#` extras no início (ex.: `##saúde`).
+- **Menu de comandos no Telegram:** configurado automaticamente ao iniciar o servidor via `setMyCommands` com os principais comandos do dia a dia.
+- **`/start`:** envia a saudação inicial com instruções rápidas de uso e a lista de comandos.
+- **`/ajuda` (ou `/help`):** exibe novamente o guia rápido de uso e os comandos disponíveis.
+- **`/ultimos`:** lista os 5 gastos mais recentes do usuário com `#id`, descrição, valor (`R$`), categoria e data no fuso de Brasília.
 - **`/total`:** exibe botões interativos (`Mês`, `Semana` e `Dia`) e calcula a soma dos gastos do período selecionado (`Mês` e `Dia` consideram o fuso `-03:00`; `Semana` considera os últimos 7 dias).
-- **`/editar`:** permite editar um gasto já registrado pertencente ao próprio usuário.
+- **`/resumo`:** exibe o resumo dos gastos do mês atual agrupados por categoria e o total geral.
+- **`/editar <id> <descrição> <valor> [#tag]`:** edita um gasto existente pertencente ao próprio usuário. Quando nenhuma `#tag` é informada, mantém a categoria anterior.
 - **`/apagar <id>`:** exclui um gasto específico garantindo que ele pertença ao próprio usuário.
 
 ## Tecnologias
@@ -26,7 +29,8 @@ src/
 │   ├── commands/
 │   │   ├── apagar.ts          # Comando /apagar <id>
 │   │   ├── editar.ts          # Comando /editar
-│   │   ├── start.ts           # Comando /start
+│   │   ├── resumo.ts          # Comando /resumo por categoria
+│   │   ├── start.ts           # Comandos /start, /ajuda e /help
 │   │   ├── total.ts           # Comando /total e callbacks dos botões
 │   │   └── ultimos.ts         # Comando /ultimos
 │   ├── handlers/
@@ -38,7 +42,7 @@ src/
 │   ├── categorizar.ts         # Categorização por #tag ou palavras-chave
 │   ├── formatar.ts            # Formatação de valores (pt-BR) e datas (America/Sao_Paulo)
 │   └── interpretar.ts         # Extração de { descricao, valor, categoria } e #tag opcional
-└── server.ts                  # Ponto de entrada da aplicação
+└── server.ts                  # Ponto de entrada: inicializa banco, menu de comandos e bot
 ```
 
 > **Proteção contra comandos:** no `bot.ts`, os comandos com `/` são registrados antes do `registrarGastosHandler`, e o próprio handler descarta mensagens iniciadas por `/`.
@@ -47,40 +51,55 @@ src/
 
 1. Clone o repositório e instale as dependências:
    ```bash
-   git clone <url-do-seu-repositorio>
-   cd <pasta-do-projeto>
+   git clone [https://github.com/marcusjrofc/anota-ai.git](https://github.com/marcusjrofc/anota-ai.git)
+   cd anota-ai
    npm install
    ```
 
-2. Configure as variáveis de ambiente (arquivo `.env`):
+2. Crie o arquivo `.env` a partir do modelo `.env.example` e preencha suas credenciais:
+   ```bash
+   cp .env.example .env
+   ```
    ```env
    TELEGRAM_BOT_TOKEN=seu_token_do_botfather
-   # Adicione aqui as variáveis de conexão/autenticação do Turso usadas em src/database/banco.ts
+   TURSO_DATABASE_URL=sua_url_do_turso
+   TURSO_AUTH_TOKEN=seu_token_do_turso
    ```
 
-3. Inicie o projeto conforme os scripts configurados no seu `package.json` (apontando para `src/server.ts`):
+3. Inicie o bot:
    ```bash
+   # Desenvolvimento (com recarregamento automático)
    npm run dev
+
+   # Execução padrão
+   npm start
+
+   # Verificação de tipos TypeScript
+   npm run typecheck
    ```
 
 ## Exemplos de uso no Telegram
 
 | Mensagem | Ação |
 | --- | --- |
-| `/start` | Exibe a saudação inicial |
+| `/start` | Exibe a saudação inicial e o guia rápido de comandos |
+| `/ajuda` ou `/help` | Mostra as instruções de uso novamente |
 | `mercado 45,90` | Salva e categoriza automaticamente em `alimentação` |
 | `uber centro 24.90` | Aceita ponto decimal e categoriza em `transporte` |
 | `lanche, suco 25` | Ignora a pontuação e categoriza em `alimentação` |
 | `farmacia ##saúde 30` | Remove os `#` extras e usa a categoria `saúde` |
 | `camisa #2 50` | Mantém `#2` na descrição e salva em `outros` |
-| `/ultimos` | Lista os 5 últimos lançamentos |
+| `/ultimos` | Lista os 5 últimos lançamentos com `#id` |
 | `/total` | Abre os botões **Mês**, **Semana** e **Dia** |
-| `/editar` | Edita um gasto existente do usuário |
+| `/resumo` | Mostra os gastos do mês agrupados por categoria |
+| `/editar 2 uber 30,00` | Atualiza descrição e valor do gasto `#2` mantendo a categoria atual |
+| `/editar 2 mercado 120,00 #alimentação` | Atualiza descrição, valor e altera a categoria do gasto `#2` |
 | `/apagar 2` | Remove o gasto de ID `#2` (se pertencer ao usuário) |
 
 ## Próximos passos
 
 - [x] Categorização automática por palavras-chave e manual por `#tag`
+- [x] Resumo mensal por categoria (`/resumo`) e menu de comandos no Telegram
 - [ ] Interface web (front-end) para visualização e gerenciamento dos gastos
 - [ ] Filtros personalizados por categoria
 - [ ] Testes automatizados para os serviços (`interpretar`, `categorizar` e `formatar`)
