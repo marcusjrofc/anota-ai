@@ -12,8 +12,8 @@ const instrucoes = `Para anotar um gasto, mande a descrição e o valor:
 - mercado 80,00 #alimentação (a #tag é opcional)
 
 Comandos disponíveis:
-/ultimos — lista seus últimos gastos com o #id
-/total — mostra o total gasto
+/ultimos [categoria] — lista até 5 gastos recentes; ex: /ultimos transporte
+/total [categoria] — mostra o total por período; ex: /total pets
 /resumo — mostra o resumo por categoria
 /editar — edita um gasto pelo ID (ex: /editar 2 uber 30,00)
 /apagar — apaga um gasto pelo ID (ex: /apagar 2)
