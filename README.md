@@ -106,4 +106,4 @@ src/
 - [ ] Interface web (front-end) para visualização e gerenciamento dos gastos
 - [ ] Filtros personalizados por categoria
 - [x] Testes automatizados para o serviço `interpretar`
-- [ ] Testes automatizados para os serviços `categorizar` e `formatar`
+- [x] Testes automatizados para os serviços `categorizar` e `formatar`
