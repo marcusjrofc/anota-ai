@@ -9,8 +9,8 @@ Bot desenvolvido em **TypeScript / Node.js** com **grammY** e **Turso** para reg
 - **Menu de comandos no Telegram:** configurado automaticamente ao iniciar o servidor via `setMyCommands` com os principais comandos do dia a dia.
 - **`/start`:** envia a saudação inicial com instruções rápidas de uso e a lista de comandos.
 - **`/ajuda` (ou `/help`):** exibe novamente o guia rápido de uso e os comandos disponíveis.
-- **`/ultimos`:** lista os 5 gastos mais recentes do usuário com `#id`, descrição, valor (`R$`), categoria e data no fuso de Brasília.
-- **`/total`:** exibe botões interativos (`Mês`, `Semana` e `Dia`) e calcula a soma dos gastos do período selecionado (`Mês` e `Dia` consideram o fuso `-03:00`; `Semana` considera os últimos 7 dias).
+- **`/ultimos [categoria]`:** lista os 5 gastos mais recentes do usuário com `#id`, descrição, valor (`R$`), categoria e data no fuso de Brasília. A categoria é opcional e aceita categorias personalizadas, como `pets`.
+- **`/total [categoria]`:** exibe botões interativos (`Mês`, `Semana` e `Dia`) e calcula a soma do período selecionado, opcionalmente filtrando pela categoria. `Mês` e `Dia` consideram o fuso `-03:00`; `Semana` considera os últimos 7 dias.
 - **`/resumo`:** exibe o resumo dos gastos do mês atual agrupados por categoria e o total geral.
 - **`/editar <id> <descrição> <valor> [#tag]`:** edita um gasto existente pertencente ao próprio usuário. Quando nenhuma `#tag` é informada, mantém a categoria anterior.
 - **`/apagar <id>`:** exclui um gasto específico garantindo que ele pertença ao próprio usuário.
@@ -93,7 +93,9 @@ src/
 | `farmacia ##saúde 30` | Remove os `#` extras e usa a categoria `saúde` |
 | `camisa #2 50` | Mantém `#2` na descrição e salva em `outros` |
 | `/ultimos` | Lista os 5 últimos lançamentos com `#id` |
+| `/ultimos transporte` | Lista os 5 lançamentos mais recentes da categoria `transporte` |
 | `/total` | Abre os botões **Mês**, **Semana** e **Dia** |
+| `/total pets` | Abre os períodos para somar gastos da categoria personalizada `pets` |
 | `/resumo` | Mostra os gastos do mês agrupados por categoria |
 | `/editar 2 uber 30,00` | Atualiza descrição e valor do gasto `#2` mantendo a categoria atual |
 | `/editar 2 mercado 120,00 #alimentação` | Atualiza descrição, valor e altera a categoria do gasto `#2` |
@@ -104,6 +106,6 @@ src/
 - [x] Categorização automática por palavras-chave e manual por `#tag`
 - [x] Resumo mensal por categoria (`/resumo`) e menu de comandos no Telegram
 - [ ] Interface web (front-end) para visualização e gerenciamento dos gastos
-- [ ] Filtros personalizados por categoria
+- [x] Filtros por categoria nos comandos `/ultimos` e `/total`
 - [x] Testes automatizados para o serviço `interpretar`
 - [x] Testes automatizados para os serviços `categorizar` e `formatar`
